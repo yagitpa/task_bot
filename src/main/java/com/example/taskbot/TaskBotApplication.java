@@ -1,13 +1,14 @@
-package com.example.TaskBot;
+package com.example.taskbot;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class TaskBotApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(TaskBotApplication.class, args);
     }
-
 }

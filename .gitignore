@@ -1,1 +1,7 @@
 /.idea/
+/src/main/resources/application.properties
+
+# .gitignore
+.env
+*.env
+.env.*
