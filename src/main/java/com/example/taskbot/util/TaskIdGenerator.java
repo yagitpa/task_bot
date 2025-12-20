@@ -6,6 +6,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+/**
+ * Роль: генератор коротких, уникальных ID для задач (user-friendly)
+ * Функция: генерирует последовательные числовые ID для задач, начиная с максимального ID в БД + 1
+ * Инициализация: При старте приложения (@PostConstruct) загружает максимальный ID из БД
+ * (принудительно с 1000)
+ * Потокобезопасность: synchronized метод generateId()
+ * Ответственность: гарантия уникальности ID задач
+ */
+
 @Component
 public class TaskIdGenerator {
 

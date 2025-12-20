@@ -13,6 +13,15 @@ import java.time.format.DateTimeParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Роль: парсер даты и времени из текста
+ * Функция: извлекает дату/время и текст задачи из строк сообщения, валидирует формат и
+ * корректность даты
+ * Регулярное выражение: ^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2} (.+)$
+ * Формат даты: dd.mm.yyyy hh:mm
+ * Ответственность: корректный парсинг и валидация даты/времени
+ */
+
 @Component
 public class DateTimeParser {
 

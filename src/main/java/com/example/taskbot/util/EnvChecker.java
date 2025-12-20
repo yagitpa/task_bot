@@ -6,6 +6,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+/**
+ * Роль: проверка окружения при запуске
+ * Функция: выводит в лог информацию о конфигурации бота (первые 10 символов токена, username)
+ * при старте приложения
+ * Исполнение: CommandLineRunner - запускается при старте Spring Boot
+ * Ответственность: валидация конфигурации на раннем этапе
+ */
+
 @Component
 public class EnvChecker implements CommandLineRunner {
 

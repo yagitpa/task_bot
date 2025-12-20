@@ -1,9 +1,22 @@
 package com.example.taskbot.model.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+/**
+ * Роль: JPA-сущность, представляющая и описывающая задачу-напоминание
+ * Функции: Модель данных для хранения в БД, содержит всю информацию о задаче
+ * Поля: ID задачи, ID чата, ID пользователя, имя пользователя, текст сообщения, время
+ * напоминания, время создания, статусы отправки и отмены
+ * Ответственность: представление бизнес-сущности "задача" в реляционной БД
+ */
 
 @Entity
 @Table(name = "tasks")
@@ -55,85 +68,36 @@ public class Task {
         this.createdAt = LocalDateTime.now();
     }
 
-    public UUID getId() {
-        return id;
-    }
+    // Getters and Setters
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
+    public Long getTaskId() { return taskId; }
+    public void setTaskId(Long taskId) { this.taskId = taskId; }
 
-    public Long getTaskId() {
-        return taskId;
-    }
+    public Long getChatId() { return chatId; }
+    public void setChatId(Long chatId) { this.chatId = chatId; }
 
-    public void setTaskId(Long taskId) {
-        this.taskId = taskId;
-    }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
 
-    public Long getChatId() {
-        return chatId;
-    }
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
 
-    public void setChatId(Long chatId) {
-        this.chatId = chatId;
-    }
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
 
-    public Long getUserId() {
-        return userId;
-    }
+    public LocalDateTime getReminderTime() { return reminderTime; }
+    public void setReminderTime(LocalDateTime reminderTime) { this.reminderTime = reminderTime; }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public String getUserName() {
-        return userName;
-    }
+    public boolean isSent() { return sent; }
+    public void setSent(boolean sent) { this.sent = sent; }
 
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public LocalDateTime getReminderTime() {
-        return reminderTime;
-    }
-
-    public void setReminderTime(LocalDateTime reminderTime) {
-        this.reminderTime = reminderTime;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public boolean isSent() {
-        return sent;
-    }
-
-    public void setSent(boolean sent) {
-        this.sent = sent;
-    }
-
-    public boolean isCanceled() {
-        return canceled;
-    }
-
-    public void setCanceled(boolean canceled) {
-        this.canceled = canceled;
-    }
+    public boolean isCanceled() { return canceled; }
+    public void setCanceled(boolean canceled) { this.canceled = canceled; }
 
     @Override
     public String toString() {

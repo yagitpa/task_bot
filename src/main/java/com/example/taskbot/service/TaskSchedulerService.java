@@ -7,30 +7,37 @@ import com.example.taskbot.util.DateTimeParser;
 import com.example.taskbot.util.TaskIdGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.MessageSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
+
+/**
+ * Роль: сервис управления задачами
+ * Функция:создание, отмена, получение задач пользователя, форматирование списка задач
+ * Зависимости: TaskRepository, TaskIdGenerator, MessageFormatterService, DateTimeParser
+ * Ответственность: бизнес-логика работы с задачами (CRUD-операции)
+ */
 
 @Service
 public class TaskSchedulerService {
 
     private static final Logger log = LoggerFactory.getLogger(TaskSchedulerService.class);
 
+    @Autowired
+    private MessageFormatterService messageFormatter;
+
     private final TaskRepository taskRepository;
     private final TaskIdGenerator taskIdGenerator;
-    private final MessageSource messageSource;
     private final DateTimeParser dateTimeParser;
 
-    public TaskSchedulerService(TaskRepository taskRepository, TaskIdGenerator taskIdGenerator,
-                                MessageSource messageSource, DateTimeParser dateTimeParser) {
+    public TaskSchedulerService(TaskRepository taskRepository,
+                                TaskIdGenerator taskIdGenerator,
+                                DateTimeParser dateTimeParser) {
         this.taskRepository = taskRepository;
         this.taskIdGenerator = taskIdGenerator;
-        this.messageSource = messageSource;
         this.dateTimeParser = dateTimeParser;
         log.info("TaskSchedulerService initialized");
     }
@@ -88,24 +95,21 @@ public class TaskSchedulerService {
 
     public String formatTaskList(List<Task> tasks) {
         if (tasks.isEmpty()) {
-            return messageSource.getMessage("no.tasks", null, Locale.forLanguageTag("ru-RU"));
+            return messageFormatter.getMessage("no.tasks");
         }
 
-        StringBuilder sb = new StringBuilder(
-                messageSource.getMessage("task.list.header",
-                        null, Locale.forLanguageTag("ru-RU")));
+        StringBuilder sb = new StringBuilder(messageFormatter.getMessage("task.list.header"));
 
         for (Task task : tasks) {
             String statusEmoji = task.isCanceled() ? "❌" : task.isSent() ? "✅" : "⏰";
 
             sb.append(String.format("%s *#%d*\n", statusEmoji, task.getTaskId()));
 
-            String taskFormat = messageSource.getMessage("task.format",
-                    null, Locale.forLanguageTag("ru-RU"));
-            String formattedTask = String.format(taskFormat,
+            String formattedTask = messageFormatter.format("task.format",
                     dateTimeParser.formatDateTime(task.getReminderTime()),
                     task.getMessage(),
-                    dateTimeParser.formatDateTime(task.getCreatedAt()));
+                    dateTimeParser.formatDateTime(task.getCreatedAt())
+            );
 
             sb.append(formattedTask);
         }
@@ -128,16 +132,5 @@ public class TaskSchedulerService {
         log.debug("Getting task {} for user {}", taskId, userId);
         return taskRepository.findByTaskIdAndUserId(taskId, userId)
                              .orElse(null);
-    }
-
-    public long getActiveTaskCount(Long userId) {
-        log.debug("Counting active tasks for user {}", userId);
-        return taskRepository.findActiveTasksByUserId(userId).size();
-    }
-
-    public long getTotalTaskCount(Long userId) {
-        log.debug("Counting all tasks for user {}", userId);
-        return taskRepository.findByUserIdAndCanceledFalseAndSentFalseOrderByReminderTime(userId)
-                             .size();
     }
 }

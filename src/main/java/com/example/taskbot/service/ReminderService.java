@@ -1,12 +1,13 @@
 package com.example.taskbot.service;
 
+import com.example.taskbot.bot.MessageSender;
 import com.example.taskbot.model.entity.Task;
 import com.example.taskbot.repository.TaskRepository;
 import com.example.taskbot.util.DateTimeParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.MessageSource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
+
+/**
+ * Роль: Сервис управления напоминаниями
+ * Функция: Отправляет напоминания по расписанию, очищает старые задачи, предоставляет статистику
+ * Зависимости: TaskSchedulerService, MessageSender, TaskRepository, MessageFormatterService,
+ * DateTimeParser
+ * Запланированные задачи: checkAndSendReminder() - каждую минуту проверяет и отправляет
+ * напоминания, cleanupOldTasks() - каждый день в 03:00 очищает старые задачи.
+ * Ответственность: своевременная доставка напоминаний и управление lifecycle-задач
+ */
 
 @Service
 public class ReminderService {
@@ -22,22 +32,24 @@ public class ReminderService {
     private static final Logger log = LoggerFactory.getLogger(ReminderService.class);
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    @Autowired
+    private MessageFormatterService messageFormatter;
+
     private final TaskSchedulerService taskSchedulerService;
-    private final BotService botService;
+    private final MessageSender messageSender;
     private final TaskRepository taskRepository;
-    private final MessageSource messageSource;
     private final DateTimeParser dateTimeParser;
 
     @Value("${scheduler.cleanup-days:7}")
     private int cleanupDays;
 
-    public ReminderService(TaskSchedulerService taskSchedulerService, BotService botService,
-                           TaskRepository taskRepository, MessageSource messageSource,
+    public ReminderService(TaskSchedulerService taskSchedulerService,
+                           MessageSender messageSender,
+                           TaskRepository taskRepository,
                            DateTimeParser dateTimeParser) {
         this.taskSchedulerService = taskSchedulerService;
-        this.botService = botService;
+        this.messageSender = messageSender;
         this.taskRepository = taskRepository;
-        this.messageSource = messageSource;
         this.dateTimeParser = dateTimeParser;
         log.info("ReminderService initialized");
     }
@@ -67,11 +79,12 @@ public class ReminderService {
     }
 
     private void sendReminder(Task task) {
-        String reminderText = messageSource.getMessage("reminder.message",
-                new Object[]{task.getMessage(), dateTimeParser.formatDateTime(task.getCreatedAt()),
-                        task.getTaskId()}, Locale.forLanguageTag("ru-RU"));
+        String reminderText = messageFormatter.format("reminder.message",
+                task.getMessage(),
+                dateTimeParser.formatDateTime(task.getCreatedAt()),
+                task.getTaskId());
 
-        botService.sendMessage(task.getChatId(), reminderText);
+        messageSender.sendMessage(task.getChatId(), reminderText);
     }
 
     @Scheduled(cron = "0 0 3 * * ?")
@@ -93,7 +106,7 @@ public class ReminderService {
                 deletedTasksCount++;
             }
 
-            log.info("Cleanup completed. Deleted {} old tasks (older then {} days",
+            log.info("Cleanup completed. Deleted {} old tasks (older than {} days)",
                     deletedTasksCount, cleanupDays);
         } catch (Exception e) {
             log.error("Error during cleanup", e);
@@ -112,9 +125,7 @@ public class ReminderService {
                                            .filter(Task::isCanceled)
                                            .count();
 
-        return messageSource.getMessage("statistics.format",
-                new Object[]{totalTasks, activeTasks, sentTasks, canceledTasks},
-                Locale.forLanguageTag("ru-RU"));
+        return messageFormatter.format("statistics.format",
+                totalTasks, activeTasks, sentTasks, canceledTasks);
     }
 }
-

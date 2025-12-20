@@ -8,6 +8,14 @@ import org.springframework.context.support.ReloadableResourceBundleMessageSource
 
 import java.util.Locale;
 
+/**
+ * Роль: конфигурация системы локализации сообщений
+ * Функция: настраивает MessageSource для загрузки текстовых сообщений из properties-файла,
+ * устанавливает кодировку UTF-8 и локаль по умолчанию (русскую)
+ * Зависимости: нет
+ * Ответственность: Обеспечение корректной работы системы локализации
+ */
+
 @Configuration
 public class MessageSourceConfig {
 
@@ -20,7 +28,8 @@ public class MessageSourceConfig {
                 new ReloadableResourceBundleMessageSource();
         messageSource.setBasename("classpath:messages");
         messageSource.setDefaultEncoding(encoding);
-        messageSource.setDefaultLocale(Locale.forLanguageTag("ru-RU"));
+        messageSource.setDefaultLocale(new Locale("ru"));
+        messageSource.setFallbackToSystemLocale(false);
         return messageSource;
     }
 }

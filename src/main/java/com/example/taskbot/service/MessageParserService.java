@@ -6,6 +6,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+/**
+ * Роль: сервис парсинга входящих сообщений
+ * Функция: Определяет тип сообщения (команда или задача), вызывает DateTimeParser для парсинга
+ * даты/времени.
+ * Зависимости: DateTimeParser
+ * Ответственность: валидация и классификация входящих сообщений
+ */
+
 @Service
 public class MessageParserService {
 
