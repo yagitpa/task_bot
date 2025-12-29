@@ -1,11 +1,6 @@
 package com.example.taskbot.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -24,6 +19,7 @@ public class Task {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "UUID")
     private UUID id;
 
     @Column(name = "task_id", nullable = false, unique = true)
@@ -38,14 +34,17 @@ public class Task {
     @Column(name = "user_name")
     private String userName;
 
-    @Column(name = "message", nullable = false, length = 1000)
+    @Column(name = "message", nullable = false, columnDefinition = "TEXT")
     private String message;
 
     @Column(name = "reminder_time", nullable = false)
     private LocalDateTime reminderTime;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     @Column(name = "is_sent", nullable = false)
     private boolean sent = false;
@@ -53,8 +52,19 @@ public class Task {
     @Column(name = "is_canceled", nullable = false)
     private boolean canceled = false;
 
-    public Task() {
+    @PrePersist
+    protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public Task() {
+        // Пустой конструктор для JPA
     }
 
     public Task(Long taskId, Long chatId, Long userId, String userName, String message,
@@ -66,6 +76,7 @@ public class Task {
         this.message = message;
         this.reminderTime = reminderTime;
         this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     // Getters and Setters
@@ -93,6 +104,9 @@ public class Task {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
     public boolean isSent() { return sent; }
     public void setSent(boolean sent) { this.sent = sent; }
 
@@ -110,6 +124,7 @@ public class Task {
                 ", message='" + message + '\'' +
                 ", reminderTime=" + reminderTime +
                 ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
                 ", sent=" + sent +
                 ", canceled=" + canceled +
                 '}';

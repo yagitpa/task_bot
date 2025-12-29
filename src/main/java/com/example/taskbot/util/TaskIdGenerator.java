@@ -4,6 +4,7 @@ import com.example.taskbot.repository.TaskRepository;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,28 +20,43 @@ import org.springframework.stereotype.Component;
 public class TaskIdGenerator {
 
     private static final Logger log = LoggerFactory.getLogger(TaskIdGenerator.class);
-    private final TaskRepository taskRepository;
-    private long currentId;
 
-    public TaskIdGenerator(TaskRepository taskRepository) {
+    private final JdbcTemplate jdbcTemplate;
+    private final TaskRepository taskRepository;
+
+    public TaskIdGenerator(JdbcTemplate jdbcTemplate, TaskRepository taskRepository) {
+        this.jdbcTemplate = jdbcTemplate;
         this.taskRepository = taskRepository;
     }
 
     @PostConstruct
     public void init() {
-        long maxId = taskRepository.findAll().stream()
-                                   .mapToLong(task -> task.getTaskId() != null ? task.getTaskId() : 0)
-                                   .max()
-                                   .orElse(1000L);
-
-        currentId = maxId;
-        log.info("TaskIdGenerator initialized with currentId: {}", currentId);
+        log.info("TaskIdGenerator initialized");
     }
 
     public synchronized Long generateId() {
-        currentId++;
-        log.debug("Generated new task ID: {}", currentId);
-        return currentId;
+        try {
+            // Используем sequence из базы данных
+            Long nextVal = jdbcTemplate.queryForObject(
+                    "SELECT nextval('task_id_seq')",
+                    Long.class
+            );
+
+            log.debug("Generated new task ID from sequence: {}", nextVal);
+            return nextVal;
+
+        } catch (Exception e) {
+            log.warn("Failed to get next value from sequence, falling back to max ID", e);
+
+            Long maxId = taskRepository.findAll().stream()
+                                       .mapToLong(task -> task.getTaskId() != null ? task.getTaskId() : 0)
+                                       .max()
+                                       .orElse(1000L);
+
+            Long newId = maxId + 1;
+            log.debug("Generated new task ID from fallback: {}", newId);
+            return newId;
+        }
     }
 
     public boolean isValidTaskId(String input) {

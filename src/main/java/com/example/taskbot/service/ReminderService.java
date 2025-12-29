@@ -61,7 +61,7 @@ public class ReminderService {
         log.debug("Checking for reminders at {}", currentTime);
 
         LocalDateTime now = LocalDateTime.now();
-        List<Task> tasksToRemind = taskSchedulerService.getTasksForReminder(now);
+        List<Task> tasksToRemind = taskRepository.findTasksForReminder(now);
 
         if (!tasksToRemind.isEmpty()) {
             log.info("Found {} tasks to remind at {}", tasksToRemind.size(), currentTime);
@@ -70,7 +70,8 @@ public class ReminderService {
         for (Task task : tasksToRemind) {
             try {
                 sendReminder(task);
-                taskSchedulerService.markTaskAsSent(task);
+                task.setSent(true);
+                taskRepository.save(task);
                 log.info("Reminder sent for task {} to user {}", task.getTaskId(), task.getUserName());
             } catch (Exception e) {
                 log.error("Failed to send reminder for task {}", task.getTaskId(), e);
@@ -93,37 +94,34 @@ public class ReminderService {
         log.info("Starting cleanup of old tasks");
 
         LocalDateTime cutoffDate = LocalDateTime.now().minusDays(cleanupDays);
-        int deletedTasksCount = 0;
 
         try {
-            List<Task> oldTasks = taskRepository.findAll().stream()
-                                                .filter(task -> task.isSent() &&
-                                                        task.getReminderTime().isBefore(cutoffDate))
-                                                .toList();
+            List<Task> oldTasks = taskRepository.findOldSentTasks(cutoffDate);
 
-            for (Task task : oldTasks) {
-                taskRepository.delete(task);
-                deletedTasksCount++;
+            if (!oldTasks.isEmpty()) {
+                taskRepository.deleteAll(oldTasks);
+                log.info("Cleanup completed. Deleted {} old tasks (older than {} days)",
+                        oldTasks.size(), cleanupDays);
+            } else {
+                log.debug("No old tasks to cleanup");
             }
-
-            log.info("Cleanup completed. Deleted {} old tasks (older than {} days)",
-                    deletedTasksCount, cleanupDays);
         } catch (Exception e) {
             log.error("Error during cleanup", e);
         }
     }
 
     public String getStatistics() {
-        long totalTasks = taskRepository.count();
-        long activeTasks = taskRepository.findAll().stream()
-                                         .filter(task -> !task.isSent() && !task.isCanceled())
-                                         .count();
-        long sentTasks = taskRepository.findAll().stream()
-                                       .filter(Task::isSent)
-                                       .count();
-        long canceledTasks = taskRepository.findAll().stream()
-                                           .filter(Task::isCanceled)
-                                           .count();
+        List<Task> allTasks = taskRepository.findAll();
+        long totalTasks = allTasks.size();
+        long activeTasks = allTasks.stream()
+                                   .filter(task -> !task.isSent() && !task.isCanceled())
+                                   .count();
+        long sentTasks = allTasks.stream()
+                                 .filter(Task::isSent)
+                                 .count();
+        long canceledTasks = allTasks.stream()
+                                     .filter(Task::isCanceled)
+                                     .count();
 
         return messageFormatter.format("statistics.format",
                 totalTasks, activeTasks, sentTasks, canceledTasks);

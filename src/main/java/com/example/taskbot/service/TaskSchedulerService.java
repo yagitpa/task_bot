@@ -118,7 +118,7 @@ public class TaskSchedulerService {
 
     public List<Task> getTasksForReminder(LocalDateTime now) {
         log.debug("Looking for tasks to remind at {}", dateTimeParser.formatDateTime(now));
-        return taskRepository.findByReminderTimeBeforeAndSentFalseAndCanceledFalse(now);
+        return taskRepository.findTasksForReminder(now);
     }
 
     @Transactional

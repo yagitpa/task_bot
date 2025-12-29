@@ -26,8 +26,15 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     List<Task> findByUserIdAndCanceledFalseAndSentFalseOrderByReminderTime(Long userId);
 
-    List<Task> findByReminderTimeBeforeAndSentFalseAndCanceledFalse(LocalDateTime dateTime);
+    @Query("SELECT t FROM Task t WHERE t.reminderTime <= :dateTime AND t.sent = false AND t.canceled = false ORDER BY t.reminderTime")
+    List<Task> findTasksForReminder(@Param("dateTime") LocalDateTime dateTime);
 
-    @Query("SELECT t FROM Task t WHERE t.userId = :userId AND t.canceled = false AND t.sent = false")
+    @Query("SELECT t FROM Task t WHERE t.userId = :userId AND t.canceled = false AND t.sent = false ORDER BY t.reminderTime")
     List<Task> findActiveTasksByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT COUNT(t) FROM Task t WHERE t.sent = true AND t.reminderTime < :cutoffDate")
+    long countOldSentTasks(@Param("cutoffDate") LocalDateTime cutoffDate);
+
+    @Query("SELECT t FROM Task t WHERE t.sent = true AND t.reminderTime < :cutoffDate ORDER BY t.reminderTime LIMIT 1000")
+    List<Task> findOldSentTasks(@Param("cutoffDate") LocalDateTime cutoffDate);
 }
