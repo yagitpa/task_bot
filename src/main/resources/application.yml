@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: telegram-task-bot
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/taskbot}
+    username: ${DATABASE_USERNAME:myUser}
+    password: ${DATABASE_PASSWORD:a014216bcd}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: public
+    liquibase-schema: public
+    drop-first: false
+
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN:8568306079:AAE1ZWebH-hNrk5VWerBLuY0IEqGXf_f3Nk}
+    username: ${TELEGRAM_BOT_USERNAME:LavashekReminder_bot}
+
+scheduler:
+  fixed-delay: 60000
+  cleanup-days: 7
+
+logging:
+  level:
+    com.example.taskbot: INFO
+    org.springframework: WARN
+    liquibase: WARN
+  file:
+    name: logs/taskbot.log

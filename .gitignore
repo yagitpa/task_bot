@@ -1,1 +1,32 @@
-/.idea/
+# Maven
+target/
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+*.env
+
+# Database
+*.db
+*.h2.db
+
+# System
+.DS_Store
+Thumbs.db
+
+# Application secrets
+application-prod.yml
+application-local.yml
